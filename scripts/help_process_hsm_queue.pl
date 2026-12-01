@@ -226,6 +226,9 @@ sub hsmgo {
         if (exists($path{$osname})) {
             $path = $path{$osname};
         }
+        elsif ($Config{osname} eq 'darwin') {
+            $path = $ENV{'HOME'} . '/bin';
+        }
         else {
             $path = $path{cygwin};
         }
@@ -284,8 +287,8 @@ sub hsmgo {
 
     sub cache_fill {
         my $now = time;
-        #chomp($cache_fill = `$chkfull`);
-        $cache_fill = 60;
+        chomp($cache_fill = `$chkfull`);
+        #$cache_fill = 60;
         $cache_never_checked   = 0;
         $cache_last_check_time = $now;
         return $cache_fill;
@@ -301,23 +304,24 @@ sub hsmgo {
             $overfull = 0;
             if (cache_needs_checking()) {
                 say('Cache check required.');
-                #$fill = cache_fill();
-                #say("Current fill: $fill");
-                $fill = hsmgo();
-                $junk = cache_fill();
-                say("Current status: $fill");
-                if ($fill ne 'Open' and $fill ne 'Premigrate') {
+                $fill = cache_fill();
+                say("Current fill: $fill");
+                $status = hsmgo();
+                #$fill = hsmgo();
+                #$junk = cache_fill();
+                say("Current status: $status");
+                if ($status ne 'Open' and $status ne 'Premigrate' and $status ne 'Migrate') {
                     say("System is writing to tape, locked, or otherwise unavailable");
                     $overfull = 1;
                     require_sleep( 4 * cache_check_interval() );
                     sleep_if_required();
                 }
-                #if ( cache_overfull() ) {
-                #    say("System fill too high ($fill)");
-                #    $overfull = 1;
-                #    require_sleep( cache_check_interval() );
-                #    sleep_if_required();
-                #}
+                if ( cache_overfull() ) {
+                    say("System fill too high ($fill)");
+                    $overfull = 1;
+                    require_sleep( cache_check_interval() );
+                    sleep_if_required();
+                }
             }
         }
      }
@@ -337,6 +341,9 @@ sub hsmgo {
     sub set_home {
         if ($Config{osname} eq 'linux') {
             $home = $ENV{'HOME'};
+        }
+        elsif ($Config{osname} eq 'darwin') {
+            $home = $ENV{'HOME'} . '/hsm';
         }
         else {
             # assume cygwin

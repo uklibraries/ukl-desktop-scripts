@@ -8,6 +8,7 @@ not be useful to you.
 # Prerequisites
 
 These scripts are intended for use on Windows under [Cygwin](https://www.cygwin.com/).
+Please consult the list of [recommended packages for Cygwin](cygwin-packages.md).
 
 The directory `C:\scripts` must be on your path.
 

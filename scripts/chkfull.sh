@@ -3,4 +3,4 @@
 #
 # $Id: chkfull.sh 270 2008-07-02 20:48:49Z mps $
 
-curl http://hpc.uky.edu/Stats/ 2>/dev/null | grep width | sed -e 's,.*:\ ,,; s,%.*,,' | tail -n 1
+curl https://exploreuk.uky.edu/hsm-stats/hsm_stats.json 2>/dev/null | jq -r '.data[] | select(.[0] == "/users2") | .[3]' | perl -pe 's/%$//'
